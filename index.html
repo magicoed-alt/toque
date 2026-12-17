@@ -55,6 +55,16 @@ select{font:inherit;color:var(--tx);background:#0f151d;border:1px solid var(--li
 .chk{display:flex;gap:8px;align-items:center;margin-top:8px;color:var(--mut);font-size:14px}
 .chk input{width:20px;height:20px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1b2633;border:1px solid var(--line);padding:10px 16px;border-radius:10px;font-size:14px;z-index:200;display:none;max-width:90%}
+/* ajustes */
+#settings{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:150;display:none;align-items:center;justify-content:center;padding:20px}
+#settings.on{display:flex}
+#settings .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;width:100%;max-width:420px;max-height:90vh;overflow:auto}
+#settings h3{margin:0 0 2px;font-size:19px}
+#settings .ver{color:var(--mut);font-size:13px;margin-bottom:14px}
+#meter{position:relative;height:12px;background:#0f151d;border:1px solid var(--line);border-radius:8px;margin-top:10px;overflow:hidden}
+#meterFill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--cy);opacity:.8}
+#meterThr{position:absolute;top:-2px;bottom:-2px;width:3px;background:#f472b6}
+#shakeInfo{color:var(--mut);font-size:13px;margin-top:8px;min-height:18px}
 /* apresentação */
 #show,#show *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 #show{position:fixed;inset:0;background:#000;display:none;z-index:99;touch-action:none;overscroll-behavior:none}
@@ -70,7 +80,7 @@ select{font:inherit;color:var(--tx);background:#0f151d;border:1px solid var(--li
 
 <!-- TELA 1: lista de mágicas -->
 <div id="home">
-  <h1>Sequência de <span>Toque</span></h1>
+  <h1>Sequência de <span>Toque</span> <small style="font-size:13px;color:var(--mut);font-weight:400">v<span class="vnum"></span></small></h1>
   <p class="sub">Uma pasta para cada mágica. Toque na pasta para editar, ou em ▶ para apresentar direto.</p>
   <section>
     <h2>Minhas mágicas</h2>
@@ -99,7 +109,17 @@ select{font:inherit;color:var(--tx);background:#0f151d;border:1px solid var(--li
   </section>
 
   <section>
-    <h2>2 · Áreas de toque</h2>
+    <h2>2 · Como trocar a imagem</h2>
+    <select id="mode" style="width:100%">
+      <option value="touch">Tocando nas áreas de toque</option>
+      <option value="shake">Chacoalhando o aparelho</option>
+      <option value="both">Os dois (toque ou chacoalhar)</option>
+    </select>
+    <p class="sub" style="margin:10px 0 0">Para chacoalhar, o iPad pede permissão do sensor de movimento na primeira vez. A sensibilidade fica nos Ajustes (arraste dois dedos para baixo).</p>
+  </section>
+
+  <section id="zoneSec">
+    <h2>3 · Áreas de toque</h2>
     <div class="row tabs" style="margin-bottom:10px">
       <button class="sel"><span style="color:#22d3ee">●</span> Área 1</button>
       <button><span style="color:#f472b6">●</span> Área 2</button>
@@ -121,19 +141,31 @@ select{font:inherit;color:var(--tx);background:#0f151d;border:1px solid var(--li
   </section>
 
   <section>
-    <h2>3 · Apresentar</h2>
+    <h2>4 · Apresentar</h2>
     <button id="go" class="pri big">▶ Iniciar apresentação</button>
-    <p class="sub" style="margin:10px 0 0">Sair: toque 3 vezes no canto superior esquerdo. Voltar um item: toque no canto superior direito.</p>
+    <p class="sub" style="margin:10px 0 0">Sair: toque 3 vezes no canto superior esquerdo. Voltar um item: toque no canto superior direito. Ajustes: arraste dois dedos para baixo.</p>
   </section>
 </div>
 
+<div id="settings"><div class="box">
+  <h3>Ajustes</h3>
+  <div class="ver">Versão <span class="vnum"></span></div>
+  <label style="display:block;margin-bottom:6px">Intensidade do chacoalhar: <b id="lvlNum"></b><br>
+    <input id="lvl" type="range" min="1" max="10" step="1" style="width:100%;margin-top:8px">
+    <span style="display:flex;justify-content:space-between;color:var(--mut);font-size:12px"><span>1 · leve</span><span>10 · forte</span></span></label>
+  <button id="motionBtn" style="width:100%">Ativar sensor de movimento</button>
+  <div id="meter"><i id="meterFill"></i><b id="meterThr"></b></div>
+  <div id="shakeInfo"></div>
+  <button id="exitShow" class="danger" style="width:100%;margin-top:12px" hidden>Sair da apresentação</button>
+  <button id="closeSet" class="pri" style="width:100%;margin-top:8px">Fechar</button>
+</div></div>
 <div id="toast"></div>
 <div id="show"><div id="media"></div><div class="zh" id="zh0"></div><div class="zh" id="zh1"></div></div>
 
 <script>
 const $=s=>document.querySelector(s);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-let meta={folders:[]},cur=null,items=[],zones=[],sel=0,idx=0,fromHome=false;
+let meta={folders:[],settings:{level:4}},cur=null,items=[],zones=[],sel=0,idx=0,fromHome=false;
 const memBlobs=new Map();
 
 // ---------- aviso rápido ----------
@@ -199,11 +231,16 @@ async function openFolder(id){
   }
   if(!f.zones){f.zones=[{...(f.zone||{x:0,y:0,w:1,h:1}),act:'next',on:true},{x:0,y:0,w:.5,h:1,act:'next',on:false}];delete f.zone}
   f.zones[0].on=true;zones=f.zones;
+  if(!f.mode)f.mode='touch';$('#mode').value=f.mode;applyMode();
   $('#fname').value=f.name;$('#loop').checked=!!f.loop;$('#hint').checked=!!f.hint;
   renderList();view('folder');fitStage();selectZone(0);scrollTo(0,0);toast('');
   return true;
 }
-async function playFolder(id){if(await openFolder(id)){fromHome=true;startShow()}}
+async function playFolder(id){
+  const f0=meta.folders.find(x=>x.id===id);
+  const mp=(f0&&f0.mode&&f0.mode!=='touch')?askMotion():null; // permissão do sensor precisa nascer do toque
+  if(await openFolder(id)){fromHome=true;startShow(mp)}
+}
 $('#back').onclick=()=>{saveMeta();goHome()};
 $('#fname').onchange=()=>{if(!cur)return;cur.name=$('#fname').value.trim()||cur.name;$('#fname').value=cur.name;saveMeta()};
 
@@ -277,19 +314,26 @@ function render(){
     el.play().catch(()=>{el.muted=true;el.play().catch(()=>{})});
   }else{el=document.createElement('img');el.src=it.url;m.appendChild(el)}
 }
-function next(){if(idx<items.length-1)idx++;else if(cur.loop)idx=0;else return;render()}
-function prev(){if(idx>0){idx--;render()}}
-async function startShow(){
-  if(!items.length){toast('Adicione pelo menos um item.');fromHome=false;if(!$('#folder').hidden===false)return;return}
+let undo=null;
+function go(n){undo={idx:idx,t:Date.now()};idx=n;render()}
+function next(){if(idx<items.length-1)go(idx+1);else if(cur.loop)go(0)}
+function prev(){if(idx>0)go(idx-1)}
+async function startShow(mp){
+  if(!items.length){toast('Adicione pelo menos um item.');fromHome=false;return}
   idx=0;$('#show').classList.add('on');document.body.classList.add('showing');
   keepAwake();
   zones.forEach((z,i)=>{const h=$('#zh'+i);h.style.display=(cur.hint&&z.on)?'block':'none';h.style.left=z.x*100+'%';h.style.top=z.y*100+'%';h.style.width=z.w*100+'%';h.style.height=z.h*100+'%'});
   try{await document.documentElement.requestFullscreen()}catch(e){}
   render();
+  if(cur.mode!=='touch'){
+    if(mp){const ok=await mp;if(!ok)toast('Sensor de movimento não autorizado. Abra os Ajustes (dois dedos para baixo).')}
+    ensureMotion();
+  }
 }
 function stopShow(){
   $('#media').innerHTML='';$('#show').classList.remove('on');document.body.classList.remove('showing');
   try{if(wl){wl.release();wl=null}}catch(e){}
+  releaseMotion();
   try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
   if(fromHome){fromHome=false;goHome()}
 }
@@ -312,11 +356,77 @@ sh.addEventListener('pointerdown',e=>{
   if(e.clientX<90&&e.clientY<90){taps++;clearTimeout(tt);tt=setTimeout(()=>taps=0,1500);if(taps>=3){taps=0;stopShow()}return}
   if(e.clientX>innerWidth-90&&e.clientY<90){prev();return}
   const x=e.clientX/innerWidth,y=e.clientY/innerHeight;
+  if(cur.mode==='shake')return;
   for(const z of zones){if(z.on&&x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h){if(z.act==='prev')prev();else next();break}}
 });
-$('#go').onclick=()=>{fromHome=false;startShow()};
+$('#go').onclick=()=>{const mp=(cur&&cur.mode!=='touch')?askMotion():null;fromHome=false;startShow(mp)};
 addEventListener('resize',fitStage);
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+
+
+// ---------- versão, ajustes e chacoalhar ----------
+const VERSION='4.1';
+document.querySelectorAll('.vnum').forEach(e=>e.textContent=VERSION);
+function applyMode(){$('#zoneSec').hidden=!cur||cur.mode==='shake'}
+$('#mode').onchange=e=>{if(!cur)return;cur.mode=e.target.value;applyMode();saveMeta()};
+
+const thrOf=()=>8+(meta.settings.level||4)*2.5; // força mínima para contar como sacudida
+const METER_MAX=50;
+function placeThr(){$('#meterThr').style.left=Math.min(100,thrOf()/METER_MAX*100)+'%'}
+let motionOn=false,lastA=null,spikes=[],lastSpike=0,lastTrig=0,settingsOpen=false,lastInfo=0;
+function askMotion(){
+  try{
+    if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function')
+      return DeviceMotionEvent.requestPermission().then(r=>r==='granted').catch(()=>false);
+  }catch(e){}
+  return Promise.resolve(typeof DeviceMotionEvent!=='undefined');
+}
+function ensureMotion(){if(!motionOn){addEventListener('devicemotion',onMotion);motionOn=true}}
+function releaseMotion(){if(motionOn&&!settingsOpen&&!sh.classList.contains('on')){removeEventListener('devicemotion',onMotion);motionOn=false;lastA=null;spikes=[]}}
+function onMotion(e){
+  const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;
+  const now=Date.now(),thr=thrOf();
+  if(lastA){
+    const d=Math.abs(a.x-lastA.x)+Math.abs(a.y-lastA.y)+Math.abs(a.z-lastA.z);
+    if(settingsOpen){$('#meterFill').style.width=Math.min(100,d/METER_MAX*100)+'%';if(now-lastInfo>120){lastInfo=now;$('#shakeInfo').textContent='Sensor ativo · força '+Math.round(d)+' (a barra rosa é o mínimo)'}}
+    if(d>thr&&now-lastSpike>100){
+      lastSpike=now;spikes.push(now);spikes=spikes.filter(t=>now-t<800);
+      if(spikes.length>=2&&now-lastTrig>900){spikes=[];lastTrig=now;onShake()}
+    }
+  }
+  lastA={x:a.x,y:a.y,z:a.z};
+}
+function onShake(){
+  if(settingsOpen){$('#shakeInfo').textContent='✓ Chacoalhada detectada';return}
+  if(sh.classList.contains('on')&&cur&&cur.mode!=='touch')next();
+}
+function openSettings(undoIdx){
+  if(undoIdx!=null&&sh.classList.contains('on')&&idx!==undoIdx){idx=undoIdx;render()} // desfaz a troca causada pelo 1º dedo
+  settingsOpen=true;$('#settings').classList.add('on');
+  $('#lvl').value=meta.settings.level;$('#lvlNum').textContent=meta.settings.level;placeThr();$('#meterFill').style.width='0';$('#exitShow').hidden=!sh.classList.contains('on');
+  $('#shakeInfo').textContent=motionOn?'Chacoalhe para testar.':'Toque em "Ativar sensor de movimento".';
+  ensureMotion();
+}
+function closeSettings(){settingsOpen=false;$('#settings').classList.remove('on');releaseMotion()}
+$('#closeSet').onclick=closeSettings;
+$('#exitShow').onclick=()=>{closeSettings();stopShow()};
+$('#lvl').oninput=e=>{meta.settings.level=+e.target.value;$('#lvlNum').textContent=e.target.value;placeThr();saveMeta()};
+$('#motionBtn').onclick=()=>{
+  const p=askMotion();
+  p.then(ok=>{if(ok){ensureMotion();$('#shakeInfo').textContent='Sensor ativado. Chacoalhe para testar.'}else{$('#shakeInfo').textContent='Permissão negada. Libere em Ajustes do iPad > Safari > Movimento e orientação.'}});
+};
+// dois dedos arrastando para baixo, em qualquer área, abrem os ajustes
+let tf=null;
+const mid2=e=>(e.touches[0].clientY+e.touches[1].clientY)/2;
+document.addEventListener('touchstart',e=>{
+  if(e.touches.length===2)tf={y:mid2(e),done:false,undo:(undo&&Date.now()-undo.t<500)?undo.idx:null};
+  else if(e.touches.length>2)tf=null;
+},{passive:true});
+document.addEventListener('touchmove',e=>{
+  if(!tf||tf.done||e.touches.length!==2)return;
+  if(mid2(e)-tf.y>90){tf.done=true;if(!settingsOpen)openSettings(tf.undo)}
+},{passive:true});
+document.addEventListener('touchend',e=>{if(e.touches.length<2)tf=null},{passive:true});
 
 // ---------- início (e migração da versão antiga) ----------
 (async()=>{
@@ -333,7 +443,7 @@ if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWo
       await dbSet('meta',m);
       if(old){try{await dbDel('state')}catch(e){}}
     }
-    meta=m;
+    meta=m;if(!meta.settings)meta.settings={level:4};if(!meta.settings.level)meta.settings.level={high:2,mid:4,low:8}[meta.settings.sens]||4;
   }catch(e){toast('Armazenamento indisponível: nada será guardado ao fechar.')}
   renderHome();
 })();
