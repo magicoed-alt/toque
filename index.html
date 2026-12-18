@@ -16,7 +16,7 @@
 [hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,system-ui,sans-serif;overscroll-behavior:none}
 body{padding:20px;padding-top:max(20px,env(safe-area-inset-top));max-width:900px;margin:0 auto}
-body.showing{position:fixed;inset:0;overflow:hidden;width:100%;padding:0}
+body.showing{position:fixed;top:0;left:0;right:0;bottom:0;overflow:hidden;width:100%;padding:0}
 h1{font-size:22px;margin:0 0 4px}h1 span{color:var(--cy)}
 p.sub{color:var(--mut);margin:0 0 20px;font-size:14px}
 section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
@@ -26,21 +26,21 @@ button.pri,label.btn.pri{background:var(--cy);color:#04222a;border-color:var(--c
 button.big{width:100%;padding:16px;font-size:18px}
 button.danger{border-color:#7f1d1d;background:#3b1212}
 input[type=text]{font:inherit;color:var(--tx);background:#0f151d;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row{display:flex;flex-wrap:wrap;align-items:center}
 .row input[type=text]{flex:1;min-width:160px}
 /* pastas */
-#folders{display:flex;flex-direction:column;gap:8px;margin-bottom:4px}
-.fo{display:flex;gap:8px;align-items:center;background:#0f151d;border:1px solid var(--line);border-radius:12px;padding:10px}
+#folders{display:flex;flex-direction:column;margin-bottom:4px}
+.fo{display:flex;align-items:center;background:#0f151d;border:1px solid var(--line);border-radius:12px;padding:10px}
 .fo .ic{font-size:26px;width:36px;text-align:center}
 .fo .fi{flex:1;min-width:0;cursor:pointer;padding:4px 0}
 .fo .fn{font-size:17px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fo .fc{font-size:13px;color:var(--mut)}
 .fo button{padding:10px 13px}
-.top{display:flex;gap:10px;align-items:center;margin-bottom:16px}
+.top{display:flex;align-items:center;margin-bottom:16px}
 .top input{flex:1;font-size:20px;font-weight:700}
 /* itens */
-#list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-.it{display:flex;gap:10px;align-items:center;background:#0f151d;border:1px solid var(--line);border-radius:10px;padding:8px}
+#list{display:flex;flex-direction:column;margin-top:12px}
+.it{display:flex;align-items:center;background:#0f151d;border:1px solid var(--line);border-radius:10px;padding:8px}
 .it .n{width:26px;text-align:center;color:var(--cy);font-weight:700}
 .it .th{width:72px;height:54px;object-fit:cover;border-radius:6px;background:#000}
 .it .nm{flex:1;font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -52,11 +52,18 @@ input[type=text]{font:inherit;color:var(--tx);background:#0f151d;border:1px soli
 .tabs button.sel{border-color:var(--cy);background:#10303a;font-weight:700}
 select{font:inherit;color:var(--tx);background:#0f151d;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 #zoneStage span{position:absolute;left:8px;top:6px;font-size:12px;color:var(--mut);pointer-events:none}
-.chk{display:flex;gap:8px;align-items:center;margin-top:8px;color:var(--mut);font-size:14px}
+.chk{display:flex;align-items:center;margin-top:8px;color:var(--mut);font-size:14px}
 .chk input{width:20px;height:20px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1b2633;border:1px solid var(--line);padding:10px 16px;border-radius:10px;font-size:14px;z-index:200;display:none;max-width:90%}
+/* espaçamentos (o iOS 12 não tem 'gap' em flexbox) */
+.row>*{margin:0 8px 8px 0}
+#folders>*,#list>*{margin-bottom:8px}
+.fo>*,.it>*{margin-right:8px}
+.top>*{margin-right:10px}
+.fo>*:last-child,.it>*:last-child,.top>*:last-child{margin-right:0}
+.chk>*:first-child{margin-right:8px}
 /* ajustes */
-#settings{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:150;display:none;align-items:center;justify-content:center;padding:20px}
+#settings{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.72);z-index:150;display:none;align-items:center;justify-content:center;padding:20px}
 #settings.on{display:flex}
 #settings .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;width:100%;max-width:420px;max-height:90vh;overflow:auto}
 #settings h3{margin:0 0 2px;font-size:19px}
@@ -67,9 +74,9 @@ select{font:inherit;color:var(--tx);background:#0f151d;border:1px solid var(--li
 #shakeInfo{color:var(--mut);font-size:13px;margin-top:8px;min-height:18px}
 /* apresentação */
 #show,#show *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
-#show{position:fixed;inset:0;background:#000;display:none;z-index:99;touch-action:none;overscroll-behavior:none}
+#show{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;display:none;z-index:99;touch-action:none;overscroll-behavior:none}
 #show.on{display:block}
-#media{position:absolute;inset:0}
+#media{position:absolute;top:0;left:0;right:0;bottom:0}
 #media img,#media video{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
 .zh{position:absolute;border:2px dashed;pointer-events:none;display:none}
 #zh0{border-color:#22d3ee;background:rgba(34,211,238,.12)}
@@ -173,7 +180,21 @@ const memBlobs=new Map();
 let tT;function toast(t){const e=$('#toast');clearTimeout(tT);if(!t){e.style.display='none';return}e.textContent=t;e.style.display='block';tT=setTimeout(()=>e.style.display='none',3500)}
 
 // ---------- armazenamento ----------
-function dbOpen(){return new Promise((res,rej)=>{const r=indexedDB.open('seq-toque',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+let dbP=null;
+function dbOpen(){
+  if(dbP)return dbP;
+  dbP=new Promise((res,rej)=>{
+    let done=false;
+    const to=setTimeout(()=>{if(!done){dbP=null;rej(new Error('o armazenamento do iPad não respondeu'))}},4000);
+    try{
+      const r=indexedDB.open('seq-toque',1);
+      r.onupgradeneeded=()=>r.result.createObjectStore('kv');
+      r.onsuccess=()=>{done=true;clearTimeout(to);res(r.result)};
+      r.onerror=()=>{clearTimeout(to);dbP=null;rej(r.error)};
+    }catch(err){clearTimeout(to);dbP=null;rej(err)}
+  });
+  return dbP;
+}
 async function dbSet(k,v){const db=await dbOpen();return new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
 async function dbGet(k){const db=await dbOpen();return new Promise((res,rej)=>{const r=db.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function dbDel(k){const db=await dbOpen();return new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').delete(k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
@@ -267,7 +288,7 @@ function renderList(){
 }
 $('#file').onchange=async e=>{
   if(!cur)return;
-  const files=[...e.target.files];e.target.value='';
+  const files=Array.prototype.slice.call(e.target.files);e.target.value='';
   for(const f of files){
     const it={id:uid(),name:f.name,type:typeOf(f),blob:f,url:URL.createObjectURL(f)};
     try{await dbSet('b:'+it.id,f)}catch(err){memBlobs.set(it.id,f);toast('Sem espaço para guardar '+f.name+'. Vale só até fechar o app.')}
@@ -283,7 +304,7 @@ confirmBtn($('#clear'),'Toque de novo para confirmar',()=>{
 // ---------- área de toque ----------
 const zs=$('#zoneStage');
 const FULL={x:0,y:0,w:1,h:1};
-function fitStage(){zs.style.aspectRatio=innerWidth+'/'+innerHeight}
+function fitStage(){zs.style.height=Math.round(zs.clientWidth*innerHeight/innerWidth)+'px'} // sem 'aspect-ratio' (iOS 12)
 function drawZones(){
   zones.forEach((z,i)=>{const b=$('#zb'+i);b.style.display=z.on?'block':'none';b.style.left=z.x*100+'%';b.style.top=z.y*100+'%';b.style.width=z.w*100+'%';b.style.height=z.h*100+'%'});
 }
@@ -300,9 +321,17 @@ $('#zAct').onchange=e=>{zones[sel].act=e.target.value;saveMeta()};
 document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{const [x,y,w,h]=b.dataset.z.split(',').map(Number);Object.assign(zones[sel],{x,y,w,h,on:true});selectZone(sel);saveMeta()});
 let start=null;
 const pt=e=>{const r=zs.getBoundingClientRect();return{x:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y:Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))}};
-zs.onpointerdown=e=>{zs.setPointerCapture(e.pointerId);start=pt(e)};
-zs.onpointermove=e=>{if(!start)return;const p=pt(e);Object.assign(zones[sel],{x:Math.min(start.x,p.x),y:Math.min(start.y,p.y),w:Math.abs(p.x-start.x),h:Math.abs(p.y-start.y),on:true});drawZones()};
-zs.onpointerup=()=>{if(!start)return;start=null;const z=zones[sel];if(z.w<.05||z.h<.05)Object.assign(z,FULL);selectZone(sel);saveMeta()};
+function drawStart(p){start=p}
+function drawMove(p){if(!start)return;Object.assign(zones[sel],{x:Math.min(start.x,p.x),y:Math.min(start.y,p.y),w:Math.abs(p.x-start.x),h:Math.abs(p.y-start.y),on:true});drawZones()}
+function drawEnd(){if(!start)return;start=null;const z=zones[sel];if(z.w<.05||z.h<.05)Object.assign(z,FULL);selectZone(sel);saveMeta()}
+let lastTouchT=0;
+zs.addEventListener('touchstart',e=>{lastTouchT=Date.now();e.preventDefault();if(e.touches.length===1)drawStart(pt(e.touches[0]))},{passive:false});
+zs.addEventListener('touchmove',e=>{e.preventDefault();if(e.touches.length===1)drawMove(pt(e.touches[0]))},{passive:false});
+zs.addEventListener('touchend',e=>{e.preventDefault();drawEnd()},{passive:false});
+zs.addEventListener('touchcancel',drawEnd);
+zs.addEventListener('mousedown',e=>{if(Date.now()-lastTouchT<800)return;drawStart(pt(e))});
+addEventListener('mousemove',e=>{if(start&&Date.now()-lastTouchT>=800)drawMove(pt(e))});
+addEventListener('mouseup',()=>{if(Date.now()-lastTouchT>=800)drawEnd()});
 $('#loop').onchange=e=>{if(cur){cur.loop=e.target.checked;saveMeta()}};
 $('#hint').onchange=e=>{if(cur){cur.hint=e.target.checked;saveMeta()}};
 
@@ -345,29 +374,28 @@ document.addEventListener('visibilitychange',()=>{if($('#show').classList.contai
 // bloqueios contra toques acidentais durante a apresentação
 const sh=$('#show');
 ['contextmenu','selectstart','dragstart','gesturestart','gesturechange','gestureend','dblclick'].forEach(t=>sh.addEventListener(t,e=>e.preventDefault()));
-sh.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
 sh.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 sh.addEventListener('touchend',e=>e.preventDefault(),{passive:false});
-function reFull(){if(sh.classList.contains('on')&&!document.fullscreenElement){try{document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}}
-let taps=0,tt;
-sh.addEventListener('pointerdown',e=>{
-  e.preventDefault();
-  if(!e.isPrimary)return;
+function reFull(){if(!document.documentElement.requestFullscreen)return;if(sh.classList.contains('on')&&!document.fullscreenElement){try{document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}}
+let taps=0,tt,tb=0,tbt,lastShowTouch=0;
+function showTap(cx,cy){
   reFull();
-  if(e.clientX<90&&e.clientY<90){taps++;clearTimeout(tt);tt=setTimeout(()=>taps=0,1500);if(taps>=3){taps=0;stopShow()}return}
-  if(e.clientX>innerWidth-90&&e.clientY<90){prev();return}
-  if(e.clientX<90&&e.clientY>innerHeight-90)return; // canto dos Ajustes
-  const x=e.clientX/innerWidth,y=e.clientY/innerHeight;
+  if(cx<90&&cy<90){taps++;clearTimeout(tt);tt=setTimeout(()=>taps=0,1500);if(taps>=3){taps=0;stopShow()}return}
+  if(cx>innerWidth-90&&cy<90){prev();return}
+  if(cx<90&&cy>innerHeight-90){tb++;clearTimeout(tbt);tbt=setTimeout(()=>tb=0,1500);if(tb>=3){tb=0;openSettings(null)}return} // 3 toques abrem os Ajustes
   if(cur.mode==='shake')return;
+  const x=cx/innerWidth,y=cy/innerHeight;
   for(const z of zones){if(z.on&&x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h){if(z.act==='prev')prev();else next();break}}
-});
+}
+sh.addEventListener('touchstart',e=>{e.preventDefault();lastShowTouch=Date.now();if(e.touches.length===1)showTap(e.touches[0].clientX,e.touches[0].clientY)},{passive:false});
+sh.addEventListener('mousedown',e=>{e.preventDefault();if(Date.now()-lastShowTouch<800)return;showTap(e.clientX,e.clientY)});
 $('#go').onclick=()=>{const mp=(cur&&cur.mode!=='touch')?askMotion():null;fromHome=false;startShow(mp)};
 addEventListener('resize',fitStage);
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 
 
 // ---------- versão, ajustes e chacoalhar ----------
-const VERSION='4.2';
+const VERSION='5.0';
 document.querySelectorAll('.vnum').forEach(e=>e.textContent=VERSION);
 function applyMode(){$('#zoneSec').hidden=!cur||cur.mode==='shake'}
 $('#mode').onchange=e=>{if(!cur)return;cur.mode=e.target.value;applyMode();saveMeta()};
@@ -431,24 +459,6 @@ document.addEventListener('touchmove',e=>{
   if(mid2(e)-tf.y>90){tf.done=true;if(!settingsOpen)openSettings(tf.undo)}
 },{passive:true});
 document.addEventListener('touchend',e=>{if(e.touches.length<2)tf=null},{passive:true});
-const ptrs=new Map();let pg2=null;
-const avgY=()=>{let t=0;ptrs.forEach(v=>t+=v.y);return t/ptrs.size};
-addEventListener('pointerdown',e=>{
-  if(e.pointerType!=='touch')return;
-  ptrs.set(e.pointerId,{y:e.clientY});
-  if(ptrs.size===2)pg2={y:avgY(),undo:(undo&&Date.now()-undo.t<500)?undo.idx:null};else pg2=null;
-},true);
-addEventListener('pointermove',e=>{
-  if(!ptrs.has(e.pointerId))return;
-  ptrs.get(e.pointerId).y=e.clientY;
-  if(pg2&&ptrs.size===2&&avgY()-pg2.y>90){const u=pg2.undo;pg2=null;openSettings(u)}
-},true);
-['pointerup','pointercancel'].forEach(t=>addEventListener(t,e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pg2=null},true));
-// plano B: 3 toques rápidos no canto inferior esquerdo (durante a apresentação) também abrem os Ajustes
-let tb=0,tbt;
-sh.addEventListener('pointerdown',e=>{
-  if(e.isPrimary&&e.clientX<90&&e.clientY>innerHeight-90){tb++;clearTimeout(tbt);tbt=setTimeout(()=>tb=0,1500);if(tb>=3){tb=0;openSettings(null)}}
-});
 // mostra na tela qualquer erro inesperado
 addEventListener('error',e=>toast('Erro: '+(e.message||'desconhecido')));
 addEventListener('unhandledrejection',e=>toast('Erro: '+((e.reason&&e.reason.message)||e.reason||'desconhecido')));
