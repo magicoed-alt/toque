@@ -143,7 +143,7 @@ select{font:inherit;color:var(--tx);background:#0f151d;border:1px solid var(--li
   <section>
     <h2>4 · Apresentar</h2>
     <button id="go" class="pri big">▶ Iniciar apresentação</button>
-    <p class="sub" style="margin:10px 0 0">Sair: toque 3 vezes no canto superior esquerdo. Voltar um item: toque no canto superior direito. Ajustes: arraste dois dedos para baixo.</p>
+    <p class="sub" style="margin:10px 0 0">Sair: toque 3 vezes no canto superior esquerdo. Voltar um item: toque no canto superior direito. Ajustes: arraste dois dedos para baixo, toque no ⚙ ou toque 3 vezes no canto inferior esquerdo.</p>
   </section>
 </div>
 
@@ -159,6 +159,7 @@ select{font:inherit;color:var(--tx);background:#0f151d;border:1px solid var(--li
   <button id="exitShow" class="danger" style="width:100%;margin-top:12px" hidden>Sair da apresentação</button>
   <button id="closeSet" class="pri" style="width:100%;margin-top:8px">Fechar</button>
 </div></div>
+<button id="gear" aria-label="Ajustes" style="position:fixed;right:14px;top:max(12px,env(safe-area-inset-top));z-index:50;padding:8px 12px;font-size:20px;line-height:1">⚙</button>
 <div id="toast"></div>
 <div id="show"><div id="media"></div><div class="zh" id="zh0"></div><div class="zh" id="zh1"></div></div>
 
@@ -323,8 +324,8 @@ async function startShow(mp){
   idx=0;$('#show').classList.add('on');document.body.classList.add('showing');
   keepAwake();
   zones.forEach((z,i)=>{const h=$('#zh'+i);h.style.display=(cur.hint&&z.on)?'block':'none';h.style.left=z.x*100+'%';h.style.top=z.y*100+'%';h.style.width=z.w*100+'%';h.style.height=z.h*100+'%'});
-  try{await document.documentElement.requestFullscreen()}catch(e){}
   render();
+  try{const de=document.documentElement,rf=de.requestFullscreen||de.webkitRequestFullscreen;if(rf){const r=rf.call(de);if(r&&r.catch)r.catch(()=>{})}}catch(e){}
   if(cur.mode!=='touch'){
     if(mp){const ok=await mp;if(!ok)toast('Sensor de movimento não autorizado. Abra os Ajustes (dois dedos para baixo).')}
     ensureMotion();
@@ -355,6 +356,7 @@ sh.addEventListener('pointerdown',e=>{
   reFull();
   if(e.clientX<90&&e.clientY<90){taps++;clearTimeout(tt);tt=setTimeout(()=>taps=0,1500);if(taps>=3){taps=0;stopShow()}return}
   if(e.clientX>innerWidth-90&&e.clientY<90){prev();return}
+  if(e.clientX<90&&e.clientY>innerHeight-90)return; // canto dos Ajustes
   const x=e.clientX/innerWidth,y=e.clientY/innerHeight;
   if(cur.mode==='shake')return;
   for(const z of zones){if(z.on&&x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h){if(z.act==='prev')prev();else next();break}}
@@ -365,7 +367,7 @@ if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWo
 
 
 // ---------- versão, ajustes e chacoalhar ----------
-const VERSION='4.1';
+const VERSION='4.2';
 document.querySelectorAll('.vnum').forEach(e=>e.textContent=VERSION);
 function applyMode(){$('#zoneSec').hidden=!cur||cur.mode==='shake'}
 $('#mode').onchange=e=>{if(!cur)return;cur.mode=e.target.value;applyMode();saveMeta()};
@@ -401,6 +403,7 @@ function onShake(){
   if(sh.classList.contains('on')&&cur&&cur.mode!=='touch')next();
 }
 function openSettings(undoIdx){
+  if(settingsOpen)return;
   if(undoIdx!=null&&sh.classList.contains('on')&&idx!==undoIdx){idx=undoIdx;render()} // desfaz a troca causada pelo 1º dedo
   settingsOpen=true;$('#settings').classList.add('on');
   $('#lvl').value=meta.settings.level;$('#lvlNum').textContent=meta.settings.level;placeThr();$('#meterFill').style.width='0';$('#exitShow').hidden=!sh.classList.contains('on');
@@ -409,6 +412,7 @@ function openSettings(undoIdx){
 }
 function closeSettings(){settingsOpen=false;$('#settings').classList.remove('on');releaseMotion()}
 $('#closeSet').onclick=closeSettings;
+$('#gear').onclick=()=>openSettings(null);
 $('#exitShow').onclick=()=>{closeSettings();stopShow()};
 $('#lvl').oninput=e=>{meta.settings.level=+e.target.value;$('#lvlNum').textContent=e.target.value;placeThr();saveMeta()};
 $('#motionBtn').onclick=()=>{
@@ -427,6 +431,27 @@ document.addEventListener('touchmove',e=>{
   if(mid2(e)-tf.y>90){tf.done=true;if(!settingsOpen)openSettings(tf.undo)}
 },{passive:true});
 document.addEventListener('touchend',e=>{if(e.touches.length<2)tf=null},{passive:true});
+const ptrs=new Map();let pg2=null;
+const avgY=()=>{let t=0;ptrs.forEach(v=>t+=v.y);return t/ptrs.size};
+addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='touch')return;
+  ptrs.set(e.pointerId,{y:e.clientY});
+  if(ptrs.size===2)pg2={y:avgY(),undo:(undo&&Date.now()-undo.t<500)?undo.idx:null};else pg2=null;
+},true);
+addEventListener('pointermove',e=>{
+  if(!ptrs.has(e.pointerId))return;
+  ptrs.get(e.pointerId).y=e.clientY;
+  if(pg2&&ptrs.size===2&&avgY()-pg2.y>90){const u=pg2.undo;pg2=null;openSettings(u)}
+},true);
+['pointerup','pointercancel'].forEach(t=>addEventListener(t,e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pg2=null},true));
+// plano B: 3 toques rápidos no canto inferior esquerdo (durante a apresentação) também abrem os Ajustes
+let tb=0,tbt;
+sh.addEventListener('pointerdown',e=>{
+  if(e.isPrimary&&e.clientX<90&&e.clientY>innerHeight-90){tb++;clearTimeout(tbt);tbt=setTimeout(()=>tb=0,1500);if(tb>=3){tb=0;openSettings(null)}}
+});
+// mostra na tela qualquer erro inesperado
+addEventListener('error',e=>toast('Erro: '+(e.message||'desconhecido')));
+addEventListener('unhandledrejection',e=>toast('Erro: '+((e.reason&&e.reason.message)||e.reason||'desconhecido')));
 
 // ---------- início (e migração da versão antiga) ----------
 (async()=>{
